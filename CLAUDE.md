@@ -28,7 +28,7 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - Virtua Fighter 2, Contra, OutRun, Turbo OutRun, Vectorman, Thunder Force 3, Sonic 2 (50 Hz): no late frames, no sound gaps.
 - A frame takes 9 to 15 ms of core 1's 16.7: up to 15.2 on average in Turbo OutRun, one frame of 17.9 in Vectorman. Little is left: measure after changes.
 - The sound gaps (Vectorman, 9 in 10 minutes) were not a lack of time: `sound_play` lost part of a sample every frame, so the queue ran dry every
-  74 s at 60 Hz and every 12 s at 50 Hz, in any game. Fixed 2026-12-29 (in md-touch4 too, not yet flashed there): Vectorman 5 minutes, frames up to
+  74 s at 60 Hz and every 12 s at 50 Hz, in any game. Fixed 2026-12-29 (in md-touch4 too, flashed the same day): Vectorman 5 minutes, frames up to
   16.9 ms, no gaps. The log's "least queued" shows it: it should stay level (1400 to 2300 seen), below 480 is a gap.
 - Sound heard from the Pico's speaker by the user (2026-12-29); rather quiet at volume 7 of 10.
 - SD card (2026-12-29, the handheld's own: it shares the `.srm` saves): mounts at 40 MHz, lists, games load (2 MB in 0.3 s) and match the PC's, settings are written.
