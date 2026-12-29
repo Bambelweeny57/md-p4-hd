@@ -208,9 +208,9 @@ static void machine_task(void *arg)
             const double hz = tv * 1e6 / (double)(now.last_us - was.last_us);
             snprintf(speed, sizeof speed, "%.2f Hz, CPU %d%%, sound %d%%", hz * frames / tv, (int)(total / frames * hz / 1e4),
                      (int)(sound_us / frames * hz / 1e4));
-            ESP_LOGI(TAG, "TV %.3f Hz; game %lu us a frame, longest %lu, %ld late; sound %lu us, picture %lu us; %lu sound gaps",
+            ESP_LOGI(TAG, "TV %.3f Hz; game %lu us a frame, longest %lu, %ld late; sound %lu us, picture %lu us; %lu sound gaps, least queued %d",
                      hz, (unsigned long)(total / frames), (unsigned long)longest, (long)(tv - frames),
-                     (unsigned long)(sound_us / frames), (unsigned long)(show_us / tv), (unsigned long)audio_gaps());
+                     (unsigned long)(sound_us / frames), (unsigned long)(show_us / tv), (unsigned long)audio_gaps(), audio_least());
             was = now;
             total = longest = frames = sound_us = show_us = 0;
         }

@@ -11,3 +11,4 @@ void audio_write(const int16_t *samples, int n);    // n pairs
 void audio_pause(void);                             // running dry from now on is not a mistake
 void audio_set_volume(int v);                       // 0 to 10
 uint32_t audio_gaps(void);
+int audio_least(void);          // the fewest samples that were left in the queue since the last call: below 480 is a gap
