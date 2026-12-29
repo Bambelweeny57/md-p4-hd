@@ -19,6 +19,7 @@ static i2c_master_dev_handle_t codec;
 static i2s_chan_handle_t tx;
 static volatile uint32_t sent;
 static uint32_t written, dry;
+static volatile int32_t least = INT32_MAX;    // left in the queue, since last asked
 static bool playing;
 
 static bool IRAM_ATTR on_sent(i2s_chan_handle_t handle, i2s_event_data_t *event, void *ctx)
@@ -106,6 +107,7 @@ void audio_write(const int16_t *samples, int n)
 {
     if (!tx) return;
     int32_t left = written - sent;
+    if ((playing || left >= LOW) && left < least) least = left;      // not the start after a pause
     if (left < LOW) {
         if (left < 0) { left = 0; written = sent; }     // it has been playing silence by itself
         if (playing) dry++;
@@ -119,3 +121,4 @@ void audio_write(const int16_t *samples, int n)
 void audio_set_volume(int v) { if (codec) codec_write(0x32, v <= 0 ? 0 : 0xbf - (10 - v) * 6); }
 void audio_pause(void) { playing = false; }
 uint32_t audio_gaps(void) { return dry; }
+int audio_least(void) { const int n = least; least = INT32_MAX; return n == INT32_MAX ? 0 : n; }
