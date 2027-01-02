@@ -13,6 +13,9 @@
     get PATH FILE       a file from it
     run PATH            a game from it
     set NAME VALUE      a setting, as in md-p4-hd.cfg
+    reg BANK REG        a register of the HDMI chip: bank 0 to 2, the rest in hex
+    regset BANK REG V   write one
+    hdmisound 0|1       sound over HDMI (needs the three I2S wires)
     reset               the console's button
     wait SECONDS        and print the log meanwhile
 
@@ -143,6 +146,13 @@ def main():
             link.ask(f"run {args.pop(0)}", timeout=20)
         elif what == "set":
             link.ask(f"set {args.pop(0)} {int(args.pop(0))}")
+        elif what == "reg":
+            b, r = args.pop(0), args.pop(0)
+            print(f"{b}:{r} = {link.ask(f'reg {b} {r}')}")
+        elif what == "regset":
+            link.ask(f"reg {args.pop(0)} {args.pop(0)} {args.pop(0)}")
+        elif what == "hdmisound":
+            link.ask(f"hdmisound {args.pop(0)}")
         elif what == "reset":
             link.ask("reset")
         elif what == "wait":

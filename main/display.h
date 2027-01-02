@@ -3,6 +3,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include "driver/i2c_master.h"
 #include "esp_err.h"
 
 #define VIEW_W 1280
@@ -11,6 +12,7 @@
 typedef struct { uint32_t frames; uint32_t min_us, max_us; int64_t last_us; } display_stats_t;
 
 esp_err_t display_init(void);
+esp_err_t display_connect(i2c_master_bus_handle_t bus);  // the HDMI board, once the picture runs
 // Enlarge w x h pixels of a picture (RGB565, lines of stride pixels) to out_w x out_h at x, y of the
 // view, into the back buffer. picture: aligned to 128 bytes
 esp_err_t display_picture(const uint16_t *picture, int stride, int w, int h, int x, int y, int out_w, int out_h);

@@ -1,6 +1,7 @@
 #include "ui.h"
 #include "audio.h"
 #include "display.h"
+#include "hdmi.h"
 #include "machine.h"
 #include "md.h"
 #include "menu.h"
@@ -175,7 +176,7 @@ static uint32_t use_buttons(uint32_t down)
 static void ui_task(void *arg)
 {
     unsigned changes = settings_changes();
-    int save_polls = 0;
+    int save_polls = 0, tv_polls = 0;
     for (;;) {
         uint32_t from_pc = 0;
         if (press_polls > 0) { press_polls--; from_pc = press_buttons; }
@@ -197,6 +198,10 @@ static void ui_task(void *arg)
         if (++save_polls == 3000 / POLL_MS) {
             save_polls = 0;
             machine_save();
+        }
+        if (++tv_polls == 1000 / POLL_MS) {
+            tv_polls = 0;
+            hdmi_poll();
         }
         draw_readout();
         vTaskDelay(pdMS_TO_TICKS(POLL_MS));

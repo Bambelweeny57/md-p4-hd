@@ -1,5 +1,6 @@
 #include "display.h"
 #include "board.h"
+#include "hdmi.h"
 #include <math.h>
 #include <string.h>
 #include "driver/ppa.h"
@@ -88,6 +89,8 @@ esp_err_t display_init(void)
     esp_lcd_dsi_bus_handle_t bus;
     const esp_lcd_dsi_bus_config_t bus_cfg = { .bus_id = 0, .num_data_lanes = 2, .lane_bit_rate_mbps = LANE_MBPS };
     ESP_RETURN_ON_ERROR(esp_lcd_new_dsi_bus(&bus_cfg, &bus), TAG, "DSI bus");
+    // No packet to end each transmission: the LT8912B takes its 4 bytes for pixels, and every line comes 1 1/3 pixels further right
+    mipi_dsi_host_ll_enable_tx_eotp(MIPI_DSI_LL_GET_HOST(0), false, false);
     const esp_lcd_dpi_panel_config_t cfg = {
         .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_APLL,
         .dpi_clock_freq_mhz = pixel_hz / 1e6f,
@@ -112,6 +115,17 @@ esp_err_t display_init(void)
     const ppa_client_config_t srm = { .oper_type = PPA_OPERATION_SRM }, fill = { .oper_type = PPA_OPERATION_FILL };
     ESP_RETURN_ON_ERROR(ppa_register_client(&srm, &ppa), TAG, "PPA");
     return ppa_register_client(&fill, &ppa_fill);
+}
+
+static hdmi_timing_t tv_timing(void)
+{
+    return (hdmi_timing_t){ VIEW_W, pal ? H_FRONT_PAL : H_FRONT, H_SYNC, H_BACK, VIEW_H, V_FRONT, V_SYNC, V_BACK, pal ? 19 : 4 };
+}
+
+esp_err_t display_connect(i2c_master_bus_handle_t bus)
+{
+    const hdmi_timing_t t = tv_timing();
+    return hdmi_init(bus, &t);
 }
 
 esp_err_t display_picture(const uint16_t *picture, int stride, int w, int h, int x, int y, int out_w, int out_h)
@@ -143,15 +157,27 @@ void display_set_pal(bool on)
 {
     if (on == pal) return;
     pal = on;
-    if (set_clock() != ESP_OK) return;
+    // The stream has to stand still meanwhile: if the clock changes under it, the picture stays shifted from then on.
+    // The bridge stops at the end of a frame, and its DMA then waits with the start of the next
+    dsi_host_dev_t *host = MIPI_DSI_LL_GET_HOST(0);
+    dsi_brg_dev_t *bridge = MIPI_DSI_LL_GET_BRG(0);
+    mipi_dsi_brg_ll_enable_dpi_output(bridge, false);
+    mipi_dsi_brg_ll_update_dpi_config(bridge);
+    vTaskDelay(pdMS_TO_TICKS(45));          // two frames
+    mipi_dsi_host_ll_enable_video_mode(host, false);
+    if (set_clock() != ESP_OK) ESP_LOGE(TAG, "the clock stays as it was");
     // The host counts in bytes of a lane, the bridge in pixels
     const double bytes = LANE_MBPS * 1e6 / 8 / pixel_hz;
     const int front = on ? H_FRONT_PAL : H_FRONT;
     const int sync = lround(H_SYNC * bytes), porch = lround(H_BACK * bytes), after = lround(front * bytes);
     const int all = lround(H_TOTAL(on) * bytes);
-    mipi_dsi_host_ll_dpi_set_horizontal_timing(MIPI_DSI_LL_GET_HOST(0), sync, porch, all - sync - porch - after, after);
-    mipi_dsi_brg_ll_set_horizontal_timing(MIPI_DSI_LL_GET_BRG(0), H_SYNC, H_BACK, VIEW_W, front);
-    mipi_dsi_brg_ll_update_dpi_config(MIPI_DSI_LL_GET_BRG(0));
+    mipi_dsi_host_ll_dpi_set_horizontal_timing(host, sync, porch, all - sync - porch - after, after);
+    mipi_dsi_brg_ll_set_horizontal_timing(bridge, H_SYNC, H_BACK, VIEW_W, front);
+    mipi_dsi_host_ll_enable_video_mode(host, true);
+    mipi_dsi_brg_ll_enable_dpi_output(bridge, true);
+    mipi_dsi_brg_ll_update_dpi_config(bridge);
+    const hdmi_timing_t t = tv_timing();
+    hdmi_set_timing(&t);
 }
 
 void display_read(uint16_t *view) { memcpy(view, fb[(back + BUFFERS - 1) % BUFFERS], FB_BYTES); }
