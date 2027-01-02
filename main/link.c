@@ -9,10 +9,13 @@
 //   run path               a game from the card
 //   set name value         a setting, by its name in the settings file
 //   reset
+//   reg bank reg [value]   the HDMI chip's registers (main/hdmi.h), in hex: read one, or write it
+//   hdmisound 0 | 1
 //   profile                where the game's core is, 20000 times (main/profile.h)
 // Anything wrong: @error why
 #include "link.h"
 #include "display.h"
+#include "hdmi.h"
 #include "machine.h"
 #include "md.h"
 #include "profile.h"
@@ -141,6 +144,15 @@ static const char *command(const char *line)        // NULL: done, and answered
         while (i < SETTINGS_COUNT && strcmp(settings_info[i].key, name)) i++;
         if (i == SETTINGS_COUNT) return "no such setting";
         setting_set(i, n);
+    } else if ((at = sscanf(line, "reg %d %x %x", &n, &size, &buttons)) >= 2) {
+        uint8_t v = buttons;
+        if ((at == 3 ? hdmi_write(n, size, v) : hdmi_read(n, size, &v)) != ESP_OK) return "the HDMI chip does not answer";
+        char answer[16];
+        sprintf(answer, "@ok %02x", v);
+        reply(answer);
+        return NULL;
+    } else if (sscanf(line, "hdmisound %d", &n) == 1) {
+        if (hdmi_sound(n) != ESP_OK) return "the HDMI chip does not answer";
     } else if (!strcmp(line, "reset")) {
         machine_reset();
     } else if (!strcmp(line, "picture")) {

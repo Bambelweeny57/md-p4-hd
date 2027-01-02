@@ -18,6 +18,7 @@ void app_main(void)
     };
     i2c_master_bus_handle_t bus;
     ESP_ERROR_CHECK(i2c_new_master_bus(&bus_cfg, &bus));
+    if (display_connect(bus) != ESP_OK) ESP_LOGE(TAG, "no HDMI");
     if (audio_init(bus) != ESP_OK) ESP_LOGE(TAG, "no sound");
     ESP_ERROR_CHECK(ui_init());
     ESP_ERROR_CHECK(machine_init());
