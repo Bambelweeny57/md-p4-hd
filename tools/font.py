@@ -12,12 +12,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = os.environ.get("FONT", "C:/Program Files/FreeCAD 1.0/bin/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans-Bold.ttf")
-SIZES = (19, 28)
+SIZES = (27, 42)
 EXTRA = {1: "\u25c0", 2: "\u25b6", 3: "\u25b2", 4: "\u25bc", 5: "\u2713", 6: "\u00d7", 127: "\u00a9"}
 
 
 ICON = 32                               # pixels square
-U = 8                                   # drawn this much larger, then reduced
+SIZE = 48                               # on the screen: they are drawn on a grid of ICON
+U = 12                                  # drawn this much larger, then reduced
 
 
 def icon(draw):
@@ -27,7 +28,7 @@ def icon(draw):
     def s(*v):
         return [x * U for x in v]
     draw(d, s)
-    return img.resize((ICON, ICON), Image.LANCZOS)
+    return img.resize((SIZE, SIZE), Image.LANCZOS)
 
 
 def cassette(d, s):
@@ -183,11 +184,11 @@ def make_icons():
     table, bits = b"", b""
     for code in range(128):
         if 1 <= code <= len(ICONS):
-            table += struct.pack("<HBBbbBB", len(bits), ICON, ICON, 0, 0, ICON, 0)
+            table += struct.pack("<HBBbbBB", len(bits), SIZE, SIZE, 0, 0, SIZE, 0)
             bits += pack(icon(ICONS[code - 1]))
         else:
             table += bytes(8)
-    return finish(ICON, ICON, table, bits)
+    return finish(SIZE, SIZE, table, bits)
 
 
 def make(size):

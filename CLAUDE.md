@@ -14,7 +14,8 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
   The cable carries 3.3 V, GND, I2C (GPIO7/8) and 2 lanes. Adafruit's RST and HPD are not connected on the Pico: perhaps a wire for RST.
   The user has 22-way 0.5 mm 100 mm cables with contacts on opposite faces. **Meter check before power**: 3.3 V to 3.3 V, GND to GND, no short.
 - 4 pin USB connector P1 (MX1.25): VCC_5V, D-, D+, GND, the high speed OTG port: enough for a USB-A socket and the user's DualShock 4 (054C:09CC).
-- Header, free GPIOs: 2-6, 14-19, 23, 26, 27, 32, 33, 54. 46-48 look to be on the SD card's supply. 7 and 8 are I2C. 20-22 are our HDMI sound.
+- Header: **`docs/wiring.png`** (drawn by `tools/wiring.py`, the same pins as in `main/board.h`): two pads, four switches, HDMI sound. No free GPIO is left:
+  46-48 look to be on the SD card's supply, 24 and 25 are USB, 7 and 8 I2C. Both pads share the TH line. Pads get **3.3 V, never 5 V**.
 
 ## How it works
 - 1280 x 720, CTA-861 timing. The pixel clock is the **audio PLL**, set to 74.154 MHz: 59.9227 Hz (50 Hz games: 73.807 MHz, 49.7015 Hz), so vsync
@@ -25,7 +26,12 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - **The DSI stream must stand still while its clock changes** (`display_set_pal`): otherwise the picture stays shifted (191 pixels) until a restart.
 - Frame buffers RGB565, sent as RGB888, lanes at 1000 Mbit/s (890 needed).
 - Sound: one I2S port with 48 kHz, 16 bits in 32-bit slots, goes to the codec and to header pins 35 BCK, 34 LRC, 32 DIN (GPIO20, 21, 22).
-- The menu is the handheld's 800 x 480 one, shown 1.5 times its size, worked with buttons. For now only the PC presses them.
+- The menu (`menu.c`, 1280 x 720, its own now) is worked with a pad or the Menu switch; Down + Start for a second opens it too. Left and right go by letter.
+  The game is paused before a page is drawn: both at once broke the sound. `test/menu/run.py KEYS` works it on the PC and keeps pictures.
+- `pads.c`: 3 and 6 button pads are told apart by themselves, both players. `test/pads/run.py` tests it against the emulator's own pad.
+  `tools/link.py pads 60` shows what is pressed, `wire GPIO SEC` pulls a pin low from inside.
+- Levels are a TV's, 16 to 235: `md_set_levels` (new in `components/`, md-touch4 does not have it), `TV_LEVEL` in `gfx.h`, black in `display_layout`.
+- The volume is the speaker's only; HDMI sound (on since 2027-01-02) is always at full level, for the TV's remote.
 
 ## Results (2026-12-29, before the HDMI board)
 - Virtua Fighter 2, Contra, OutRun, Turbo OutRun, Vectorman, Thunder Force 3, Sonic 2 (50 Hz): no late frames, no sound gaps.
@@ -40,8 +46,9 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 ## HDMI (2027-01-02)
 - **Picture on the user's TV and through their capture card**: right place and colours after 4 starts and 6 changes of 50/60 Hz, a still picture without a wrong pixel.
 - At first the chip did not answer though the green LED was on: after the ribbon was seated again it did. The LED only shows 3.3 V (pin 22).
-- No EDID yet (DDC switch of Adafruit's board?). No reset wire needed so far. Sound over HDMI: not wired, off until `tools/link.py hdmisound 1`.
-- We send levels 0-255; the card takes them for 16-235 and ignores the infoframe's range bits: dark greys come too dark.
+- No EDID yet (DDC switch of Adafruit's board?). No reset wire needed so far. Sound over HDMI: not wired yet.
+- The card takes levels for 16-235 and ignores the infoframe's range bits: so we send those.
+- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside, nothing wired yet. The list not yet seen with a card in.
 - The capture card is "USB3 Video": ffmpeg dshow, 1280x720 (`pip install --target` imageio-ffmpeg in the scratch folder). Only the card, never webcam or microphone.
 
 ## Tools
@@ -49,7 +56,7 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - Games for trying: `../md-touch4/games` (the user's own, never copied into git).
 
 ## To do
-- [ ] HDMI sound: wire BCK, LRC, DIN, then on at the start. Levels 16-235. The TV itself at 49.70 Hz (seen only through the card), EDID
-- [ ] Pads: USB (DualShock 4), or two 9 pin ports on the header (7 wires each)
-- [ ] A menu drawn for 1280 x 720: more games at once, sharp letters, perhaps pictures
+- [ ] HDMI sound: wire BCK, LRC, DIN, and listen. The TV itself at 49.70 Hz (seen only through the card), EDID
+- [ ] Pads: wire them and try 3 and 6 button ones at 3.3 V. USB (DualShock 4) later
+- [ ] Menu: perhaps pictures of the games
 - [ ] The user's other P4 board, when it comes: needs chip revision 3 and a DSI socket

@@ -18,7 +18,10 @@ void gfx_init(const uint8_t *font_bin, const uint8_t *logo_bin)
     }
 }
 
-static uint16_t rgb565(colour_t c) { return (c >> 8 & 0xf800) | (c >> 5 & 0x07e0) | (c >> 3 & 0x001f); }
+static uint16_t rgb565(colour_t c)
+{
+    return (TV_LEVEL(c >> 16 & 255) >> 3) << 11 | (TV_LEVEL(c >> 8 & 255) >> 2) << 5 | TV_LEVEL(c & 255) >> 3;
+}
 
 static uint16_t mix(uint16_t under, uint16_t over, int a)       // a: 0-16
 {
@@ -63,7 +66,7 @@ static void shades(uint16_t out[4], int y, int from, int h, colour_t top, colour
     int c[3];
     for (int i = 0; i < 3; i++) {
         int t = top >> (16 - 8 * i) & 255, b = bottom >> (16 - 8 * i) & 255;
-        c[i] = (t * 16 * (span - at) + b * 16 * at) / span;     // in 16ths
+        c[i] = 16 * 16 + (t * 16 * (span - at) + b * 16 * at) / span * 219 / 255;     // in 16ths, TV_LEVEL
     }
     for (int x = 0; x < 4; x++) {
         int d = dots[y & 3][x], red = (c[0] + d * 8) >> 7, green = (c[1] + d * 4) >> 6, blue = (c[2] + d * 8) >> 7;
@@ -140,7 +143,10 @@ void gfx_logo(gfx_t *g, int x, int y, int which)
 {
     const uint8_t *logo = logos + which * LOGO_W * LOGO_H * 3, *cover = logo + LOGO_W * LOGO_H * 2;
     for (int i = 0; i < LOGO_W * LOGO_H; i++)
-        blend(g, x + i % LOGO_W, y + i / LOGO_W, logo[2 * i] | logo[2 * i + 1] << 8, cover[i]);
+    {
+        const int c = logo[2 * i] | logo[2 * i + 1] << 8;
+        blend(g, x + i % LOGO_W, y + i / LOGO_W, rgb565((c >> 11) * 255 / 31 << 16 | (c >> 5 & 63) * 255 / 63 << 8 | (c & 31) * 255 / 31), cover[i]);
+    }
 }
 
 static const glyph_t *glyph(font_t font, char c)

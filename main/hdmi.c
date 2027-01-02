@@ -95,7 +95,7 @@ static esp_err_t configure(const hdmi_timing_t *t)
     WRITE(MAIN, { 0x44, 0x30 }, { 0x51, 0x05 }, { 0x50, 0x24 }, { 0x51, 0x2d }, { 0x52, 0x04 }, { 0x69, 0x0e }, { 0x69, 0x8e }, { 0x6a, 0x00 },
         { 0x6c, 0xb8 }, { 0x6b, 0x51 }, { 0x04, 0xfb }, { 0x04, 0xff },             // the core's PLL
         { 0x7f, 0x00 }, { 0xa8, 0x13 }, { 0x44, 0x31 });                            // no scaler, no LVDS
-    ESP_RETURN_ON_ERROR(hdmi_sound(false), TAG, "sound");
+    ESP_RETURN_ON_ERROR(hdmi_sound(true), TAG, "sound");      // without its wires it is silence
     ESP_RETURN_ON_ERROR(change(MAIN, 0xb2, 1, 1), TAG, "HDMI");                     // not DVI
     return change(MAIN, 0x33, 2, 2);                                                // transmitter on
 }

@@ -11,6 +11,8 @@
 //   reset
 //   reg bank reg [value]   the HDMI chip's registers (main/hdmi.h), in hex: read one, or write it
 //   hdmisound 0 | 1
+//   pads                   what was read from the pads and switches last
+//   wire pin ms            as if this GPIO were pulled to GND
 //   profile                where the game's core is, 20000 times (main/profile.h)
 // Anything wrong: @error why
 #include "link.h"
@@ -18,6 +20,7 @@
 #include "hdmi.h"
 #include "machine.h"
 #include "md.h"
+#include "pads.h"
 #include "profile.h"
 #include "settings.h"
 #include "storage.h"
@@ -151,6 +154,14 @@ static const char *command(const char *line)        // NULL: done, and answered
         sprintf(answer, "@ok %02x", v);
         reply(answer);
         return NULL;
+    } else if (!strcmp(line, "pads")) {
+        char answer[200];
+        ui_pads(answer, sizeof answer);
+        reply(answer);
+        return NULL;
+    } else if (sscanf(line, "wire %d %d", &n, &x) == 2) {
+        const char *problem = pads_wire(n, x);
+        if (problem) return problem;
     } else if (sscanf(line, "hdmisound %d", &n) == 1) {
         if (hdmi_sound(n) != ESP_OK) return "the HDMI chip does not answer";
     } else if (!strcmp(line, "reset")) {

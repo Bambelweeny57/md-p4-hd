@@ -148,6 +148,7 @@ void display_layout(uint32_t layout)
     const ppa_fill_oper_config_t op = {
         .out = { .buffer = fb[back], .buffer_size = FB_BYTES, .pic_w = VIEW_W, .pic_h = VIEW_H, .fill_cm = PPA_FILL_COLOR_MODE_RGB565 },
         .fill_block_w = VIEW_W, .fill_block_h = VIEW_H,
+        .fill_argb_color = { .a = 255, .r = 16, .g = 16, .b = 16 },         // black, for a TV
         .mode = PPA_TRANS_MODE_BLOCKING,
     };
     ppa_do_fill(ppa_fill, &op);

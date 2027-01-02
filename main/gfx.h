@@ -40,6 +40,9 @@ typedef enum { ALIGN_LEFT, ALIGN_CENTRE, ALIGN_RIGHT } align_t;
 #define ICON_BOLT       "\x13"
 #define ICON_USB        "\x14"
 
+// What is drawn has the levels of TV pictures: black is 16 and white 235
+#define TV_LEVEL(v) (16 + (v) * 219 / 255)
+
 void gfx_init(const uint8_t *font_bin, const uint8_t *logo_bin);    // main/font.bin, logo.bin (tools/font.py, logo.py)
 void gfx_fill(gfx_t *g, rect_t r, colour_t colour);
 // The part inside r of a gradient that goes from top to bottom over the lines y to y + h
@@ -51,8 +54,8 @@ void gfx_glass(gfx_t *g, rect_t r, int radius, const glass_t *look);
 // The part inside r of glass that goes over the lines y to y + h: no corners, no rim
 void gfx_glass_inside(gfx_t *g, rect_t r, int y, int h, const glass_t *look);
 // MEGA DRIVE (0) or GENESIS (1), drawn by tools/logo.py
-#define LOGO_W 100
-#define LOGO_H 56
+#define LOGO_W 150
+#define LOGO_H 84
 void gfx_logo(gfx_t *g, int x, int y, int which);
 int gfx_text_width(font_t font, const char *s);
 // One line inside r, centred up and down; what does not fit is cut off with "..."

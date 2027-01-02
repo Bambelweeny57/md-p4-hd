@@ -10,7 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-W, H, U = 100, 56, 8            # drawn U times larger, then reduced
+W, H, U = 100, 56, 12           # drawn U times larger, then reduced
+SCALE = 1.5                     # of that, on the screen
 LEAN = 0.22
 B = 0.21                        # thickness of level strokes, for a letter 1 high; T, below: of upright ones
 
@@ -85,7 +86,7 @@ CHROME = [(0, (255, 255, 255)), (0.46, (186, 190, 198)), (0.5, (84, 87, 94)), (0
 RED = [(0, (255, 90, 80)), (1, (190, 16, 24))]
 
 
-def logo(rows, bar, scale=1):
+def logo(rows, bar, scale=SCALE):
     colour, cover = Image.new("RGB", (W * U, H * U)), Image.new("L", (W * U, H * U))
 
     def paint(mask, stops, y, h):
@@ -111,7 +112,7 @@ def logo(rows, bar, scale=1):
     cover.paste(edge)
     for m in masks:
         paint(*m)
-    size = W * scale, H * scale
+    size = round(W * scale), round(H * scale)
     return colour.resize(size, Image.BOX), cover.resize(size, Image.BOX)
 
 
@@ -123,7 +124,7 @@ if __name__ == "__main__":
     out = b""
     for colour, cover in LOGOS:
         px = list(struct.iter_unpack("BBB", colour.tobytes()))
-        out += struct.pack(f"<{W * H}H", *[(r >> 3) << 11 | (g >> 2) << 5 | b >> 3 for r, g, b in px])
+        out += struct.pack(f"<{len(px)}H", *[(r >> 3) << 11 | (g >> 2) << 5 | b >> 3 for r, g, b in px])
         out += bytes((a * 16 + 127) // 255 for a in cover.tobytes())
     file = Path(__file__).resolve().parents[1] / "main" / "logo.bin"
     file.write_bytes(out)
