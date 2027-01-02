@@ -32,6 +32,7 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
   `tools/link.py pads 60` shows what is pressed, `wire GPIO SEC` pulls a pin low from inside.
 - Levels are a TV's, 16 to 235: `md_set_levels` (new in `components/`, md-touch4 does not have it), `TV_LEVEL` in `gfx.h`, black in `display_layout`.
 - The volume is the speaker's only; HDMI sound (on since 2027-01-02) is always at full level, for the TV's remote.
+- The Z80's reset line resets the FM chip too (`sound_fm_reset`, 2027-01-02): games end their music with it. Without it Turbo OutRun's last note stayed on.
 - `loudness.c` (settings Loudness and Bass, for speaker and HDMI alike): bass shelf, gain, limiter, after the emulator's own mix, which is quiet
   (peaks -3 to -16 dB). `test/loudness/run.py` tests it.
 - Setting Picture: 4:3, or 16:9 in three sizes (1280, 1200, 1120 wide; PPA steps of 1/16). We always send 16:9, so the TV's own 16:9 button does nothing.
