@@ -57,7 +57,7 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - "No signal" with the chip answering and register 0:c1 = 00: no hot plug, so the HDMI cable. Plugging it in again cured it. No picture with a TV seen: the ribbon.
 - Pin headers soldered; each of the 16 inputs pulled low moves only itself: no bridges.
 - The card takes levels for 16-235 and ignores the infoframe's range bits: so we send those.
-- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside. Wired and working: the four switches, pad 1 with a 6 button pad (Mode not seen yet). The list works with the user's card.
+- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside. Wired and working: the four switches and both pads, with 6 button ones (not seen yet: Mode, and both pads pressed at once). The list works with the user's card.
 - The capture card is "USB3 Video": ffmpeg dshow, 1280x720 (`pip install --target` imageio-ffmpeg in the scratch folder). Its sound is "Digital Audio Interface (USB3 Digital Audio)".
   Only the card, never webcam or microphone.
 
@@ -67,6 +67,6 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 
 ## To do
 - [ ] The TV itself at 49.70 Hz (seen only through the card), EDID
-- [ ] Pads: wire pad 2; try a 3 button one. USB (DualShock 4) later
+- [ ] Pads: try a 3 button one, and a game for two. USB (DualShock 4) later
 - [ ] Menu: perhaps pictures of the games
 - [ ] The user's other P4 board, when it comes: needs chip revision 3 and a DSI socket
