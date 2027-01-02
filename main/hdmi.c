@@ -76,7 +76,8 @@ static esp_err_t timing(const hdmi_timing_t *t)
         { 0x3c, t->h_back & 0xff }, { 0x3d, t->h_back >> 8 }, { 0x3e, t->h_front & 0xff }, { 0x3f, t->h_front >> 8 });
     ESP_RETURN_ON_ERROR(change(MAIN, 0xab, 3, 3), TAG, "polarity");         // both syncs positive
     // The AVI infoframe: RGB, 16:9, and the number of the video mode. All its bytes add up to 0
-    const uint8_t rgb = 0x10, wide = 0x28;
+    // 0x10: the next byte counts; 2: made to be shown whole, without cutting the edges off (not every TV listens)
+    const uint8_t rgb = 0x12, wide = 0x28;
     WRITE(PACKETS, { 0x43, (uint8_t)-(0x82 + 0x02 + 0x0d + rgb + wide + t->vic) }, { 0x44, rgb }, { 0x45, wide }, { 0x46, 0 }, { 0x47, t->vic },
         { 0x48, 0 }, { 0x49, 0 }, { 0x4a, 0 }, { 0x4b, 0 }, { 0x4c, 0 }, { 0x4d, 0 }, { 0x4e, 0 }, { 0x4f, 0 }, { 0x50, 0 });
     // The receiver and the clock begin afresh

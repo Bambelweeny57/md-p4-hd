@@ -7,6 +7,9 @@
 
 const setting_info_t settings_info[SETTINGS_COUNT] = {
     [SET_VOLUME] = { "volume", "Speaker", ICON_SPEAKER, NULL, 11, 7 },
+    [SET_LOUDER] = { "louder", "Loudness", ICON_NOTES, CHOICES("As the console", "Louder", "Loudest"), 1 },
+    [SET_BASS] = { "bass", "Bass", ICON_NOTES, CHOICES("As the console", "More", "Most"), 1 },
+    [SET_WIDE] = { "wide", "Picture", ICON_SUN, CHOICES("4:3", "16:9", "16:9, smaller", "16:9, smallest"), 0 },
     [SET_PADS] = { "pads", "Pads", ICON_JOYSTICK, CHOICES("As they are", "3 buttons", "6 buttons"), 0 },
     [SET_REGION] = { "region", "Region", ICON_CHIP, CHOICES("By the game", "Japan", "USA", "Europe (50 Hz)"), 0 },
     [SET_SPEED] = { "speed", "Speed readout", ICON_GAUGE, CHOICES("Off", "On"), 0 },
