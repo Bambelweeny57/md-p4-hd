@@ -83,13 +83,13 @@ static void draw_bar(menu_t *m)
 // ---- The Settings page: a row for each, then these
 
 enum { DEFAULTS = SETTINGS_SHOWN, DONE, SETTINGS_ROWS };
-#define ROW_H       76
+#define ROW_H       56
 
 static void draw_setting(menu_t *m, int row)
 {
     gfx_t *g = &m->page;
     const bool here = m->row == row;
-    const rect_t r = { EDGE, 136 + row * ROW_H, MENU_W - 2 * EDGE, ROW_H - 10 };
+    const rect_t r = { EDGE, 136 + row * ROW_H, MENU_W - 2 * EDGE, ROW_H - 6 };
     const glass_t *look = here ? &FOCUS : &PANEL;
     const setting_info_t *s = row < SETTINGS_SHOWN ? &settings_info[row] : NULL;
     back(g, r);

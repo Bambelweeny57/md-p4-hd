@@ -32,6 +32,9 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
   `tools/link.py pads 60` shows what is pressed, `wire GPIO SEC` pulls a pin low from inside.
 - Levels are a TV's, 16 to 235: `md_set_levels` (new in `components/`, md-touch4 does not have it), `TV_LEVEL` in `gfx.h`, black in `display_layout`.
 - The volume is the speaker's only; HDMI sound (on since 2027-01-02) is always at full level, for the TV's remote.
+- `loudness.c` (settings Loudness and Bass, for speaker and HDMI alike): bass shelf, gain, limiter, after the emulator's own mix, which is quiet
+  (peaks -3 to -16 dB). `test/loudness/run.py` tests it.
+- Setting Picture: 4:3, or 16:9 in three sizes (1280, 1200, 1120 wide; PPA steps of 1/16). We always send 16:9, so the TV's own 16:9 button does nothing.
 
 ## Results (2026-12-29, before the HDMI board)
 - Virtua Fighter 2, Contra, OutRun, Turbo OutRun, Vectorman, Thunder Force 3, Sonic 2 (50 Hz): no late frames, no sound gaps.
@@ -46,17 +49,22 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 ## HDMI (2027-01-02)
 - **Picture on the user's TV and through their capture card**: right place and colours after 4 starts and 6 changes of 50/60 Hz, a still picture without a wrong pixel.
 - At first the chip did not answer though the green LED was on: after the ribbon was seated again it did. The LED only shows 3.3 V (pin 22).
-- No EDID yet (DDC switch of Adafruit's board?). No reset wire needed so far. Sound over HDMI: not wired yet.
+- No EDID yet (DDC switch of Adafruit's board?). No reset wire needed so far.
+- **Sound over HDMI works** (wired 2027-01-02): what the capture card records has the emulator's own level and spectrum.
+- The user's TV trims about 5% off each side, though the infoframe asks it not to: Picture "16:9, smallest" shows all of Turbo OutRun (TIME is in the corner).
+- "No signal" with the chip answering and register 0:c1 = 00: no hot plug, so the HDMI cable. Plugging it in again cured it. No picture with a TV seen: the ribbon.
+- Pin headers soldered; each of the 16 inputs pulled low moves only itself: no bridges.
 - The card takes levels for 16-235 and ignores the infoframe's range bits: so we send those.
-- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside, nothing wired yet. The list not yet seen with a card in.
-- The capture card is "USB3 Video": ffmpeg dshow, 1280x720 (`pip install --target` imageio-ffmpeg in the scratch folder). Only the card, never webcam or microphone.
+- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside, nothing wired yet. The list works with the user's card.
+- The capture card is "USB3 Video": ffmpeg dshow, 1280x720 (`pip install --target` imageio-ffmpeg in the scratch folder). Its sound is "Digital Audio Interface (USB3 Digital Audio)".
+  Only the card, never webcam or microphone.
 
 ## Tools
 - `tools/idf.ps1 build`, `tools/idf.ps1 -p COM22 -b 2000000 flash`; `tools/link.py` (run games, press buttons, `tv FILE` for a screenshot), `tools/log.py`, `tools/profile.py`.
 - Games for trying: `../md-touch4/games` (the user's own, never copied into git).
 
 ## To do
-- [ ] HDMI sound: wire BCK, LRC, DIN, and listen. The TV itself at 49.70 Hz (seen only through the card), EDID
+- [ ] The TV itself at 49.70 Hz (seen only through the card), EDID
 - [ ] Pads: wire them and try 3 and 6 button ones at 3.3 V. USB (DualShock 4) later
 - [ ] Menu: perhaps pictures of the games
 - [ ] The user's other P4 board, when it comes: needs chip revision 3 and a DSI socket

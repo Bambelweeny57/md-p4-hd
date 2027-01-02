@@ -1,5 +1,6 @@
 #include "machine.h"
 #include "audio.h"
+#include "loudness.h"
 #include "display.h"
 #include "md.h"
 #include "settings.h"
@@ -70,6 +71,7 @@ static void sound_task(void *arg)
             xSemaphoreGive(state_done);
         }
         xSemaphoreGive(sound_done);
+        loudness_run(samples, n, setting(SET_LOUDER), setting(SET_BASS));
         audio_write(samples, n);
     }
 }

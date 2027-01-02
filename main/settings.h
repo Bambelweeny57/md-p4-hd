@@ -5,6 +5,9 @@
 
 typedef enum {
     SET_VOLUME,
+    SET_LOUDER,                         // for loudness.h, as the next
+    SET_BASS,
+    SET_WIDE,                           // the picture 16:9. 2 and 3: smaller, for a TV that cuts the edges off
     SET_PADS,                           // 0: as the pad is, 1: three buttons, 2: six
     SET_REGION,                         // REGION_... of md.h, from the next game or reset on
     SET_SPEED,

@@ -52,12 +52,16 @@ void ui_compose(const uint16_t *picture, int stride, int w, int h)
 {
     const menu_view_t view = menu.view;
     const bool speed = setting(SET_SPEED) || note_polls > 0;
-    display_layout(1 + view + speed * 8 + h * 16);
+    const int wide = setting(SET_WIDE);
+    display_layout(1 + view + speed * 8 + h * 16 + wide * 4096);
     if (view > MENU_BAR) {
         display_picture(menu.page.px, MENU_W, MENU_W, MENU_PAGE_H, 0, 0, VIEW_W, VIEW_H);
         return;
     }
-    display_picture(picture, stride, w, h, (VIEW_W - 960) / 2, (VIEW_H - 3 * h) / 2, 960, 3 * h);
+    // The most there is room for. The PPA enlarges in steps of 1/16: 224 lines become 714, 672 or 630
+    static const struct { int w, h; } room[] = { { 960, 720 }, { VIEW_W, VIEW_H }, { 1200, 675 }, { 1120, 630 } };
+    const int out_w = room[wide].w * 16 / w * w / 16, out_h = wide ? room[wide].h * 16 / h * h / 16 : 3 * h;
+    display_picture(picture, stride, w, h, (VIEW_W - out_w) / 2, (VIEW_H - out_h) / 2, out_w, out_h);
     if (speed) display_picture(readout, READOUT_W, READOUT_W, READOUT_H, (VIEW_W - READOUT_W) / 2, READOUT_Y, READOUT_W, READOUT_H);
     if (view == MENU_BAR) display_picture(menu.bar.px, MENU_W, MENU_W, MENU_BAR_H, 0, 0, VIEW_W, MENU_BAR_H);
 }
