@@ -40,6 +40,9 @@ void pads_init(void)
 
 void pads_read(pad_t pads[2])
 {
+    // No other task in between: if the sound or the picture held this up for 1.5 ms, the pad would forget its count half way,
+    // and pass for one with three buttons
+    vTaskSuspendAll();
     for (int step = 0; step < 8; step++) {
         gpio_set_level(PIN_PADS_TH, !(step & 1));
         esp_rom_delay_us(TH_US);
@@ -50,6 +53,7 @@ void pads_read(pad_t pads[2])
         }
     }
     gpio_set_level(PIN_PADS_TH, 1);
+    xTaskResumeAll();
     pad_decode(&pads[0]);
     pad_decode(&pads[1]);
 }
