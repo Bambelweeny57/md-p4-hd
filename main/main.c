@@ -4,6 +4,7 @@
 #include "display.h"
 #include "link.h"
 #include "machine.h"
+#include "pads.h"
 #include "ui.h"
 #include "esp_log.h"
 
@@ -20,6 +21,7 @@ void app_main(void)
     ESP_ERROR_CHECK(i2c_new_master_bus(&bus_cfg, &bus));
     if (display_connect(bus) != ESP_OK) ESP_LOGE(TAG, "no HDMI");
     if (audio_init(bus) != ESP_OK) ESP_LOGE(TAG, "no sound");
+    pads_init();
     ESP_ERROR_CHECK(ui_init());
     ESP_ERROR_CHECK(machine_init());
     ui_start();

@@ -17,7 +17,7 @@ uint32_t machine_frames(void);
 bool machine_waits(void);                       // it stands still, for the menu
 void machine_reset(void);
 void machine_pause(bool on);
-void machine_set_pad(uint32_t buttons);         // PAD_ bits of md.h
+void machine_set_pad(int n, uint32_t buttons, bool six);    // PAD_ bits of md.h
 void machine_save(void);                        // the battery memory to the card, if it has changed
 const char *machine_speed(void);                // for the speed readout
 // The last picture, MD_W wide, RGB565

@@ -6,8 +6,8 @@
 #define CHOICES(...) (const char *const[]){ __VA_ARGS__ }, sizeof((const char *const[]){ __VA_ARGS__ }) / sizeof(char *)
 
 const setting_info_t settings_info[SETTINGS_COUNT] = {
-    [SET_VOLUME] = { "volume", "Volume", ICON_SPEAKER, NULL, 11, 7 },
-    [SET_BUTTONS] = { "buttons", "Buttons", ICON_REPEAT, CHOICES("A B C", "A B C X Y Z"), 0 },
+    [SET_VOLUME] = { "volume", "Speaker", ICON_SPEAKER, NULL, 11, 7 },
+    [SET_PADS] = { "pads", "Pads", ICON_JOYSTICK, CHOICES("As they are", "3 buttons", "6 buttons"), 0 },
     [SET_REGION] = { "region", "Region", ICON_CHIP, CHOICES("By the game", "Japan", "USA", "Europe (50 Hz)"), 0 },
     [SET_SPEED] = { "speed", "Speed readout", ICON_GAUGE, CHOICES("Off", "On"), 0 },
 };

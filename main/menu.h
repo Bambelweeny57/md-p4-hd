@@ -1,16 +1,13 @@
-// The menu: a bar at the top of the screen, and full screen pages. Draws into its own pictures and
-// says how much of them to show; ui.c does the showing. No ESP32 code: tested on the PC (test/menu/).
-//
-// A tap on the picture brings the bar down, another puts it away.
+// The menu for the TV, worked with a pad: a bar at the top of the running game, and full screen pages. Draws into its own pictures
+// and says how much of them to show; ui.c does the showing. No ESP32 code.
 #pragma once
 #include <stdbool.h>
 #include "files.h"
 #include "gfx.h"
-#include "touch_point.h"
 
-#define MENU_W          800
-#define MENU_BAR_H      92
-#define MENU_PAGE_H     480
+#define MENU_W          1280
+#define MENU_BAR_H      144
+#define MENU_PAGE_H     720
 
 typedef enum { MENU_CLOSED, MENU_BAR, MENU_SETTINGS, MENU_GAMES } menu_view_t;
 typedef enum {
@@ -24,26 +21,19 @@ typedef enum { MENU_KEY_UP, MENU_KEY_DOWN, MENU_KEY_LEFT, MENU_KEY_RIGHT, MENU_K
 typedef struct {
     menu_view_t view;
     gfx_t bar, page;                // MENU_W x MENU_BAR_H and MENU_W x MENU_PAGE_H
-    int page_n;                     // of the settings, if they need several
-    bool sure;                      // RESET has been tapped once
-    bool touching;
-    int down;                       // the button under the finger since it went down, or -1
-    bool inside;                    // and whether the finger is on it now
-    bool keys;                      // worked with real buttons, not fingers:
-    int focus;                      // the button that OK presses, or -1
+    int button;                     // chosen on the bar
+    bool sure;                      // RESET has been pressed once
+    int row;                        // chosen on the Settings page
     bool no_card;                   // the Settings page says that they will not be kept
     files_t *files;                 // the folder on the Games page
     char folder[256];
-    int root;                       // length of the part of it that is the card itself
-    int files_page;
-    int chosen;                     // the file to load
+    int root, home;                 // length of the part of it that is the card itself, and the folder to begin in
+    int item, top;                  // the row chosen there, and the first one on show. Row 0 may be "Up a folder"
     const char *message;            // at the foot of the Games page, or NULL
 } menu_t;
 
 void menu_init(menu_t *m, uint16_t *bar, uint16_t *page, files_t *files);
-// The fingers now. A button acts when the finger leaves the screen on it
-menu_action_t menu_update(menu_t *m, const touch_point_t *points, int n);
-// A real button goes down. MENU_KEY_MENU opens the bar, and closes everything
+// MENU_KEY_MENU opens the bar, and closes everything
 menu_action_t menu_key(menu_t *m, menu_key_t key);
 // Open the Games page: at the folder start (inside root), or where it was the last time. problem: why
 // there are no files to show, or NULL

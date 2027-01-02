@@ -5,7 +5,7 @@
 
 typedef enum {
     SET_VOLUME,
-    SET_BUTTONS,                        // 0: three button pad, 1: six
+    SET_PADS,                           // 0: as the pad is, 1: three buttons, 2: six
     SET_REGION,                         // REGION_... of md.h, from the next game or reset on
     SET_SPEED,
     SETTINGS_SHOWN,                     // those above are on the Settings page

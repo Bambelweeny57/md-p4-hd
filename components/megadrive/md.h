@@ -88,6 +88,7 @@ typedef struct {                // from the caller, kept
 } md_memory_t;
 
 void md_init(const md_memory_t *m);
+void md_set_levels(int black, int white);                   // of the picture: 0 and 255 if not told; 16 and 235 for a TV
 // Turns a file into a ROM in place (byte order, and .smd to plain). Its size, or 0: not a game
 size_t md_prepare_rom(uint8_t *file, size_t size);
 void md_insert(uint16_t *rom, size_t size, int region);     // and switch on

@@ -26,6 +26,9 @@ void vdp_iack(int level)
 
 // ---- Memory
 
+static int dark = 0, bright = 255;
+void md_set_levels(int black, int white) { dark = black; bright = white; }
+
 static void set_colour(int i, uint32_t v)
 {
     // What the chip's DAC gives, in 15 steps: a normal colour uses every second one
@@ -33,8 +36,9 @@ static void set_colour(int i, uint32_t v)
     const int r = v >> 1 & 7, g = v >> 5 & 7, b = v >> 9 & 7;
     vdp.cram[i] = v & 0xeee;
     for (int k = 0; k < 3; k++) {
-        const int R8 = level[k == 0 ? r : k == 1 ? 2 * r : r + 7], G8 = level[k == 0 ? g : k == 1 ? 2 * g : g + 7],
-                  B8 = level[k == 0 ? b : k == 1 ? 2 * b : b + 7];
+        const int R8 = dark + level[k == 0 ? r : k == 1 ? 2 * r : r + 7] * (bright - dark) / 255,
+                  G8 = dark + level[k == 0 ? g : k == 1 ? 2 * g : g + 7] * (bright - dark) / 255,
+                  B8 = dark + level[k == 0 ? b : k == 1 ? 2 * b : b + 7] * (bright - dark) / 255;
         vdp.colours[k][i] = (R8 >> 3) << 11 | (G8 >> 2) << 5 | B8 >> 3;
     }
 }

@@ -15,6 +15,8 @@
     set NAME VALUE      a setting, as in md-p4-hd.cfg
     reg BANK REG        a register of the HDMI chip: bank 0 to 2, the rest in hex
     regset BANK REG V   write one
+    pads SEC            what is pressed on the real pads and switches, whenever it changes
+    wire GPIO SEC       as if this pin were pulled to GND; the next commands are done meanwhile
     hdmisound 0|1       sound over HDMI (needs the three I2S wires)
     reset               the console's button
     wait SECONDS        and print the log meanwhile
@@ -31,7 +33,7 @@ from pathlib import Path
 
 import serial
 
-BUTTONS = {n: 1 << i for i, n in enumerate("UP DOWN LEFT RIGHT B C A START Z Y X MODE MENU".split())}
+BUTTONS = {n: 1 << i for i, n in enumerate("UP DOWN LEFT RIGHT B C A START Z Y X MODE MENU RESET QUIETER LOUDER".split())}
 
 
 class Link:
@@ -151,6 +153,16 @@ def main():
             print(f"{b}:{r} = {link.ask(f'reg {b} {r}')}")
         elif what == "regset":
             link.ask(f"reg {args.pop(0)} {args.pop(0)} {args.pop(0)}")
+        elif what == "pads":
+            end, before = time.monotonic() + float(args.pop(0)), None
+            while time.monotonic() < end:
+                now = link.ask("pads")
+                if now != before:
+                    print(now)
+                before = now
+                time.sleep(0.02)
+        elif what == "wire":
+            print(f"GPIO{args[0]}:", link.ask(f"wire {args.pop(0)} {int(float(args.pop(0)) * 1000)}", timeout=20) and "goes low")
         elif what == "hdmisound":
             link.ask(f"hdmisound {args.pop(0)}")
         elif what == "reset":

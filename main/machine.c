@@ -24,7 +24,8 @@ static picture_t pictures[PICTURES];
 static volatile int shown;              // the picture on show
 static SemaphoreHandle_t picture_ready, picture_free, sound_go, sound_done, taken;
 static volatile bool paused, asleep, reset, running;
-static volatile uint32_t pad, pad_since;
+static volatile uint32_t pad[2], pad_since[2];
+static volatile bool pad_six[2];
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
 static char speed[48];
 
@@ -181,10 +182,12 @@ static void machine_task(void *arg)
             md_reset();
         }
         portENTER_CRITICAL(&lock);
-        md.pad[0] = pad | pad_since;    // also what was only touched between two frames
-        pad_since = 0;
+        for (int n = 0; n < 2; n++) {
+            md.pad[n] = pad[n] | pad_since[n];      // also what was only touched between two frames
+            pad_since[n] = 0;
+            md.six[n] = pad_six[n];
+        }
         portEXIT_CRITICAL(&lock);
-        if (md.six[0] != setting(SET_BUTTONS)) md.six[0] = setting(SET_BUTTONS);
 
         xSemaphoreTake(picture_free, portMAX_DELAY);
         const int64_t t = esp_timer_get_time();
@@ -257,11 +260,12 @@ void machine_reset(void) { reset = true; }
 void machine_pause(bool on) { paused = on; }
 const char *machine_speed(void) { return speed; }
 
-void machine_set_pad(uint32_t buttons)
+void machine_set_pad(int n, uint32_t buttons, bool six)
 {
     portENTER_CRITICAL(&lock);
-    pad = buttons;
-    pad_since |= buttons;
+    pad[n] = buttons;
+    pad_since[n] |= buttons;
+    pad_six[n] = six;
     portEXIT_CRITICAL(&lock);
 }
 
@@ -293,6 +297,7 @@ esp_err_t machine_init(void)
     saving = xSemaphoreCreateMutex();
     state_done = xSemaphoreCreateCounting(2, 0);
     xSemaphoreGive(sound_done);
+    md_set_levels(16, 235);
     md_init(&m);
     main_size = md_state_save(NULL);
     sound_size = md_sound_state_save(NULL);
