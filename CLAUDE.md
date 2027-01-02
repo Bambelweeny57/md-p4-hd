@@ -28,7 +28,8 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - Sound: one I2S port with 48 kHz, 16 bits in 32-bit slots, goes to the codec and to header pins 35 BCK, 34 LRC, 32 DIN (GPIO20, 21, 22).
 - The menu (`menu.c`, 1280 x 720, its own now) is worked with a pad or the Menu switch; Down + Start for a second opens it too. Left and right go by letter.
   The game is paused before a page is drawn: both at once broke the sound. `test/menu/run.py KEYS` works it on the PC and keeps pictures.
-- `pads.c`: 3 and 6 button pads are told apart by themselves, both players. `test/pads/run.py` tests it against the emulator's own pad.
+- `pads.c`: 3 and 6 button pads are told apart by themselves, both players. A reading must not be interrupted (`vTaskSuspendAll`): held up for
+  1.5 ms, the pad forgets its count and passes for one with 3 buttons (20 times in 50 s before, none in 42 s since). `test/pads/run.py` tests it against the emulator's own pad.
   `tools/link.py pads 60` shows what is pressed, `wire GPIO SEC` pulls a pin low from inside.
 - Levels are a TV's, 16 to 235: `md_set_levels` (new in `components/`, md-touch4 does not have it), `TV_LEVEL` in `gfx.h`, black in `display_layout`.
 - The volume is the speaker's only; HDMI sound (on since 2027-01-02) is always at full level, for the TV's remote.
@@ -56,7 +57,7 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 - "No signal" with the chip answering and register 0:c1 = 00: no hot plug, so the HDMI cable. Plugging it in again cured it. No picture with a TV seen: the ribbon.
 - Pin headers soldered; each of the 16 inputs pulled low moves only itself: no bridges.
 - The card takes levels for 16-235 and ignores the infoframe's range bits: so we send those.
-- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside, nothing wired yet. The list works with the user's card.
+- Pads, switches and menu (2027-01-02): every pin tried by pulling it low from inside. Wired and working: the four switches, pad 1 with a 6 button pad (Mode not seen yet). The list works with the user's card.
 - The capture card is "USB3 Video": ffmpeg dshow, 1280x720 (`pip install --target` imageio-ffmpeg in the scratch folder). Its sound is "Digital Audio Interface (USB3 Digital Audio)".
   Only the card, never webcam or microphone.
 
@@ -66,6 +67,6 @@ The user's Pico is on **COM22** (console 2,000,000 baud); they said yes to flash
 
 ## To do
 - [ ] The TV itself at 49.70 Hz (seen only through the card), EDID
-- [ ] Pads: wire them and try 3 and 6 button ones at 3.3 V. USB (DualShock 4) later
+- [ ] Pads: wire pad 2; try a 3 button one. USB (DualShock 4) later
 - [ ] Menu: perhaps pictures of the games
 - [ ] The user's other P4 board, when it comes: needs chip revision 3 and a DSI socket

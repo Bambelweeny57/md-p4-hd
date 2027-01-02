@@ -1,6 +1,6 @@
 # md-p4-hd
 
-**A Mega Drive emulator for the TV, on an ESP32-P4.** Work in progress: games run on the TV, with sound; pads and switches are written, but not yet tried with real wires.
+**A Mega Drive emulator for the TV, on an ESP32-P4.** Work in progress: games run on the TV, with sound, switches and one pad; the second pad is not yet tried with real wires.
 
 A Waveshare [ESP32-P4-Pico](https://docs.waveshare.com/ESP32-P4-Pico) makes a 1280 x 720 picture at the console's own 59.92 Hz (or 49.70 for European games). An Adafruit [LT8912B board](https://learn.adafruit.com/adafruit-lt8912b-dsi-to-dvi-converter) turns it into HDMI.
 
